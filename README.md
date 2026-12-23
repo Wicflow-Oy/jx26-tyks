@@ -101,6 +101,17 @@ Lint and format:
 cd web && npx --yes prettier@3 --check . && npx --yes eslint@9 .
 ```
 
+CI runs all of this on every pull request, without the dataset (`.github/workflows/ci.yml`).
+
+## Making a change
+
+1. Branch from main: `git switch -c <you>/<short-slug>`.
+2. Make the change and run the tests (see CLAUDE.md, "Run the tests").
+3. Push and open a pull request: a draft while you work, ready for review when it's done.
+   CI scans for secrets and security bugs and runs the tests.
+4. Merge when CI is green after the PR was marked ready (on a draft only gitleaks runs), and after
+   any review this repo asks for. Merging deploys nothing: the operator updates the demo by hand (DEPLOY.md).
+
 ## What is real and what is mocked
 - **Real:** the detectors and statistics, the Monday brief and case files, My ward, the order check rules, the CDS
   Hooks endpoints, the API, and English and Finnish output, all computed from the dataset.
