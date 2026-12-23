@@ -1,0 +1,49 @@
+# ci.yml: checks on every pull request.
+# Keep the names "scan" and "tests": the merge rule looks for the checks "scan / gitleaks",
+# "scan / semgrep" and "tests".
+#
+#   scan    gitleaks + Semgrep on what the pull request adds (scan-shared.yml)
+#   tests   lint, format check and pytest on Python 3.12, and prettier and eslint on the web app.
+#           The challenge dataset is not in git, so the tests that read it skip here.
+#           The same commands as "Run the tests" in CLAUDE.md.
+#
+# Drafts run only gitleaks; marking the PR ready runs everything. A newer push cancels the older run,
+# and nothing runs on push or on a schedule.
+
+name: ci
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    uses: ./.github/workflows/scan-shared.yml
+
+  tests:
+    if: github.event.pull_request.draft == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12" # same as the Dockerfile
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: pip install -r requirements-dev.txt
+      - run: ruff check .
+      - run: ruff format --check .
+      - run: python -m pytest -q
+      - run: npm run check
+        working-directory: web

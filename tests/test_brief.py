@@ -422,7 +422,7 @@ def test_precompute_weeks_arguments():
 # ---------------------------------------------------------------- performance
 
 
-def test_brief_cold_under_three_seconds(tmp_path):
+def test_brief_cold_under_three_seconds(ds, tmp_path):
     """A fresh process (no in-memory state, empty disk cache) builds a full brief with every registered detector.
     Loading the CSVs happens once at app start and is not part of the brief's budget."""
     code = (

@@ -157,7 +157,7 @@ def stray_digits(template_id: str, slots: dict, lang: str, field: str, text: str
 
 
 @pytest.fixture(scope="module")
-def cache(tmp_path_factory):
+def cache(ds, tmp_path_factory):
     with pytest.MonkeyPatch.context() as mp:
         mp.setattr(C, "CACHE_DIR", tmp_path_factory.mktemp("cache"))
         brief.clear_memory_cache()
